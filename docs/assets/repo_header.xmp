@@ -26,11 +26,9 @@ SCPN-SPHEROMAK-CORE — README illustration metadata
           <rdf:li>SCPN-SPHEROMAK-CORE</rdf:li>
           <rdf:li>SCPN Reactor Systems</rdf:li>
           <rdf:li>fusion device</rdf:li>
-          <rdf:li>AI-generated scientific illustration</rdf:li>
         </rdf:Bag>
       </dc:subject>
       <dc:identifier>urn:sha256:86cc7bb7305fd3e3859fdf1aab3ba7ca146a0709ddb37421b847e657d5a50ae4</dc:identifier>
-      <dc:source>Original illustration urn:sha256:0d6b4e36d1b9524f9ef84bcb578527222a33922b285a10df7fad4b1ba58f5a9e. Official white emblem urn:sha256:eb41d4bdf105d2deca838c3acb482d6966015824fe8d448a7da0b5f27c5fa596.</dc:source>
       <dc:type>Illustration</dc:type>
       <dc:format>image/png</dc:format>
     </rdf:Description>
