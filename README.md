@@ -10,7 +10,7 @@ SCPN Spheromak Core — README
 
 <div align="center">
   <img src="docs/assets/repo_header.png"
-       alt="SCPN Spheromak Core — Compact Toroid, Self-Generated Field">
+       alt="Nested winding field lines occupy a compact spheromak volume.">
 </div>
 
 # SCPN Spheromak Core
@@ -23,6 +23,7 @@ SCPN Spheromak Core — README
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg)](LICENSE)
 [![Commercial license available](https://img.shields.io/badge/Commercial_license-available-success.svg)](mailto:protoscience@anulum.li?subject=SCPN%20Spheromak%20Core%20Commercial%20License)
 [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/anulum)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-anulum-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/anulum)
 
 Governed device-family repository for spheromak fusion systems within the
 SCPN Reactor Systems Research Group. This repository is the designated
@@ -120,6 +121,77 @@ machine. Formation-source choices and fuel-cycle choices are
 configuration facets, not separate claims. No capability has reached any
 evidence-maturity state beyond `computational_prototype`.
 
+## Installation
+
+The package needs Python 3.12 or later. It is installed from this
+repository; it is not on PyPI yet.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install "scpn-spheromak-core @ git+https://github.com/anulum/scpn-spheromak-core.git@v0.1.0"
+```
+
+The optional CAD back-end (B-rep geometry and STEP export) is the `cad`
+extra; it also needs the host's OpenGL utility library (`libglu1-mesa` on
+Debian and Ubuntu):
+
+```bash
+python -m pip install "scpn-spheromak-core[cad] @ git+https://github.com/anulum/scpn-spheromak-core.git@v0.1.0"
+```
+
+For an environment whose every download is checked against a hash, install
+from a checkout of the release tag. The build back-end comes from its own
+hash-locked set first, and both packages are then built without build
+isolation, so pip fetches nothing unhashed:
+
+```bash
+git clone --branch v0.1.0 https://github.com/anulum/scpn-spheromak-core.git
+cd scpn-spheromak-core
+python -m pip install --require-hashes -r requirements-build.txt
+python -m pip install --no-build-isolation --require-hashes -r requirements-kernels.txt
+python -m pip install --no-build-isolation --no-deps .
+```
+
+## Quick start
+
+Validate a synthetic spheromak configuration and compare the level-0
+formation parameter of its gun, lambda_gun = mu0 I_gun / Phi_bias, with
+the Taylor eigenvalue of its cylindrical flux conserver. The parameter
+set describes no real machine; the registry pin is the one this
+repository binds to.
+
+```python
+from scpn_spheromak_core import configuration_from_record
+from scpn_spheromak_core.physics import conserver_eigenvalue
+
+record = {
+    "identifier": "spheromak",
+    "geometry": {"radius_m": 0.5, "length_m": 1.0},
+    "source": {"gun_current_ma": 0.1, "bias_flux_mwb": 15.0},
+    "external_toroidal_field_coils": False,
+    "registry": {
+        "version": "1.0.0",
+        "digest_sha256": "786d9542ce76c56dd7748fa948b17efed6c073525e527ce90e6d5e29a2d00090",
+    },
+}
+configuration = configuration_from_record(record)
+print(configuration.digest_sha256())
+gun = configuration.source.gun_lambda_per_m()
+conserver = conserver_eigenvalue(configuration.geometry).eigenvalue_per_m
+print(f"lambda_gun / lambda_fc = {gun / conserver:.2f}")
+```
+
+It prints the configuration digest and the ratio of the two:
+
+```text
+b927c4b1d8513faf8eb7812483f0885125696ea0bcfeac5f710b3a3c0b9bda92
+lambda_gun / lambda_fc = 1.01
+```
+
+`tests/test_readme_quick_start.py` runs this example and compares its output
+with the text above.
+
 ## Architecture
 
 The five-surface boundary and the position of this repository in the SCPN
@@ -158,8 +230,24 @@ REUSE 3.x (`REUSE.toml`).
 
 ## Citation
 
-Citation metadata is provided in [`CITATION.cff`](CITATION.cff). No release,
-version, or DOI exists yet; cite the repository state you inspected.
+Citation metadata is provided in [`CITATION.cff`](CITATION.cff). Version 0.1.0
+is the first release; its archive DOI is added here once Zenodo has issued it.
+
+<p align="center">
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/protoscience_logo.png" height="44" alt="PROTOSCIENCE">
+  </a>
+  <br><br>
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/anulum_logo.png" height="70" alt="ANULUM">
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/fortis_studio_logo.jpg" height="70" alt="Fortis Studio">
+  </a>
+  <br>
+  <em>Developed by <a href="https://www.anulum.li">ANULUM</a> / Fortis Studio under PROTOSCIENCE</em>
+</p>
 
 ## Text and data mining reservation
 

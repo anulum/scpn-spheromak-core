@@ -6,22 +6,22 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Spheromak Core — repository header artwork generator
 
-"""Generate the three README header images (1280x640) for this repository.
+"""Generate the two alternative header images (1280x640) for this repository.
 
-Every image is original generated artwork derived from this repository's
-own domain surface — the compact toroid inside its flux conserver, the
-no-external-TF-coil hard invariant, and the lambda_gun versus
-Taylor-eigenvalue formation threshold. The right-hand text panel states
-only facts backed by the repository itself.
+Both images are original generated artwork derived from this repository's
+own domain surface — the no-external-TF-coil hard invariant and the
+lambda_gun versus Taylor-eigenvalue formation threshold. The right-hand
+text panel states only facts backed by the repository itself.
 
 Outputs (written next to this script):
 
-- ``repo_header.png`` — poloidal section of the compact toroid inside
-  its flux conserver with the formation gun (used by ``README.md``).
 - ``repo_header_no_tf_invariant.png`` — the enforced hard invariant:
   external toroidal-field coils rejected, self-generated field accepted.
 - ``repo_header_formation_threshold.png`` — the lambda_gun versus
   Taylor-eigenvalue formation gate.
+
+The README header image ``repo_header.png`` is supplied artwork, described
+by ``repo_header.xmp``; this script does not write it.
 
 Generation-time tooling only: requires ``numpy`` and ``matplotlib``,
 which are deliberately not part of the pinned development lock. Run as
@@ -206,108 +206,6 @@ def _toroid_surfaces(
             ms=4,
             alpha=0.9,
         )
-
-
-def generate_compact_toroid() -> None:
-    """Generate ``repo_header.png``: the toroid in its flux conserver."""
-    plt = _pyplot()
-    fig = plt.figure(figsize=(WIDTH_IN, HEIGHT_IN), dpi=DPI, facecolor=BG)
-    ax = _art_axes(fig)
-    ax.set_xlim(-2.6, 2.6)
-    ax.set_ylim(-1.3, 1.3)
-    ax.set_aspect("equal")
-
-    grid_x = np.linspace(-1.6, 1.6, 200)
-    grid_z = np.linspace(-1.1, 1.1, 160)
-    mesh_x, mesh_z = np.meshgrid(grid_x, grid_z)
-    rho = np.sqrt((mesh_x / 1.25) ** 2 + (mesh_z / 0.85) ** 2)
-    ax.contourf(
-        mesh_x,
-        mesh_z,
-        np.exp(-rho * 2.2),
-        levels=30,
-        cmap=_glow_cmap(),
-        alpha=0.8,
-    )
-
-    outline = np.linspace(0.0, 2.0 * np.pi, 400)
-    can_x = 1.52 * np.sign(np.cos(outline)) * np.abs(np.cos(outline)) ** 0.55
-    can_z = 1.02 * np.sign(np.sin(outline)) * np.abs(np.sin(outline)) ** 0.55
-    ax.plot(can_x, can_z, color=STEEL, lw=2.4, alpha=0.85)
-    ax.text(
-        0,
-        1.13,
-        "flux conserver",
-        color="#667799",
-        fontsize=8,
-        fontfamily="monospace",
-        ha="center",
-        alpha=0.85,
-    )
-
-    _toroid_surfaces(ax, 0.0, 0.0, scale=1.35)
-
-    ax.plot(-0.7, 0.0, "o", color="white", ms=5, alpha=0.9)
-    ax.plot(0.7, 0.0, "x", color="white", ms=7, mew=1.6, alpha=0.9)
-    ax.text(
-        -0.7,
-        -0.28,
-        "B_φ ⊙",
-        color="white",
-        fontsize=7.5,
-        fontfamily="monospace",
-        ha="center",
-        alpha=0.75,
-    )
-    ax.text(
-        0.7,
-        -0.28,
-        "B_φ ⊗",
-        color="white",
-        fontsize=7.5,
-        fontfamily="monospace",
-        ha="center",
-        alpha=0.75,
-    )
-
-    ax.add_patch(
-        plt.Rectangle(
-            (-0.34, -1.28),
-            0.68,
-            0.24,
-            fill=False,
-            ec=MAGENTA,
-            lw=1.6,
-            alpha=0.85,
-        )
-    )
-    ax.annotate(
-        "",
-        xy=(0, -0.86),
-        xytext=(0, -1.06),
-        arrowprops={"arrowstyle": "->", "color": MAGENTA, "lw": 1.4, "alpha": 0.85},
-    )
-    ax.text(
-        0.44,
-        -1.2,
-        "formation gun · λ_gun",
-        color=MAGENTA,
-        fontsize=7.5,
-        fontfamily="monospace",
-        alpha=0.9,
-    )
-
-    ax.text(
-        0,
-        -1.44,
-        "self-organised compact toroid · no centre column",
-        color="#445566",
-        fontsize=7.5,
-        fontfamily="monospace",
-        ha="center",
-    )
-    _text_panel(fig, "Compact Toroid, Self-Generated Field")
-    _save(fig, plt, "repo_header.png")
 
 
 def generate_no_tf_invariant() -> None:
@@ -498,6 +396,5 @@ def generate_formation_threshold() -> None:
 
 
 if __name__ == "__main__":
-    generate_compact_toroid()
     generate_no_tf_invariant()
     generate_formation_threshold()
