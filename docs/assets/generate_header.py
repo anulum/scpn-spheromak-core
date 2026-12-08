@@ -178,10 +178,57 @@ def _art_axes(fig: Any) -> Any:
     return ax
 
 
+# House PNG metadata of every output: no tool name; ``Software: None`` drops
+# the entry the plotting library would add.
+HOUSE_METADATA: dict[str, tuple[str, str]] = {
+    "repo_header_formation_threshold.png": (
+        "SCPN-SPHEROMAK-CORE — alternative header image (formation threshold)",
+        "The lambda_gun versus Taylor-eigenvalue formation gate.",
+    ),
+    "repo_header_no_tf_invariant.png": (
+        "SCPN-SPHEROMAK-CORE — alternative header image (no tf invariant)",
+        (
+            "The enforced hard invariant: external toroidal-field coils rejected, "
+            "self-generated field accepted."
+        ),
+    ),
+}
+HOUSE_AUTHOR = "Miroslav Šotek, ANULUM"
+HOUSE_COPYRIGHT = (
+    "Concepts 1996-2026 Miroslav Šotek. All rights reserved.; Code 2020-2026 Miroslav "
+    "Šotek. All rights reserved. Licence AGPL-3.0-or-later; commercial licensing: "
+    "protoscience@anulum.li."
+)
+HOUSE_COMMENT = (
+    "SCPN Reactor Systems figure. Repository: "
+    "https://github.com/anulum/scpn-spheromak-core"
+)
+
+
+def _house_metadata(name: str) -> dict[str, str | None]:
+    """Return the house PNG metadata of output ``name``, in the house order."""
+    title, description = HOUSE_METADATA[name]
+    return {
+        "Title": title,
+        "Author": HOUSE_AUTHOR,
+        "Description": description,
+        "Copyright": HOUSE_COPYRIGHT,
+        "Comment": HOUSE_COMMENT,
+        "Software": None,
+    }
+
+
 def _save(fig: Any, plt: Any, name: str) -> None:
     """Save ``fig`` to ``name`` inside the assets directory and close it."""
     target = OUT_DIR / name
-    fig.savefig(target, dpi=DPI, facecolor=BG, bbox_inches="tight", pad_inches=0)
+    fig.savefig(
+        target,
+        dpi=DPI,
+        facecolor=BG,
+        bbox_inches="tight",
+        pad_inches=0,
+        metadata=_house_metadata(name),
+    )
     plt.close(fig)
     print(f"generated {target}")
 
