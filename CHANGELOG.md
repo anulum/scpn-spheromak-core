@@ -14,6 +14,14 @@ SCPN Spheromak Core — CHANGELOG
 
 ### Changed
 
+- Workflow commands longer than the YAML line limit are split with a line
+  continuation; what runs is unchanged.
+- Markdown and TOML files follow the new linters: table separator rows carry
+  spaces; e-mail addresses are autolinked; the NOTICE title is a heading; pipes
+  inside code in table cells are escaped, so those rows render as one cell;
+  repeated `Added` and `Changed` and `Fixed` lists within a release section are
+  one list (no entry changed); TOML comments are aligned (`pyproject.toml`; the
+  data are unchanged).
 - The brand marks are those of the owner's 2026-12-08 brand kit: their
   metadata is the shared house set (title, author, description, copyright
   and licence, and the kit's name) instead of the editing tool's entries;
@@ -35,6 +43,15 @@ SCPN Spheromak Core — CHANGELOG
 
 ### Added
 
+- Supply-chain and CI hardening: every workflow job starts with the pinned
+  egress-hardening step; the security audit scans every requirements lock
+  with osv-scanner and runs the repository's own Semgrep rules
+  (`.semgrep.yml`) in a digest-pinned container without network; pull
+  requests get a dependency review. `tests/test_ci_hardening.py` keeps the
+  arrangement in place.
+- Lint hooks for YAML (yamllint), Markdown (markdownlint-cli2) and TOML
+  (taplo), and a conventional-commit form check at commit-msg beside the
+  trailer check.
 - `SECURITY-INSIGHTS.yml`, an OpenSSF Security Insights 2.2.0 document of the
   reporting route, the owner, the licence, the linked policies, the security
   tools the workflows run and the release distribution points, and
@@ -67,6 +84,11 @@ SCPN Spheromak Core — CHANGELOG
   back-end is missing, as documented; it previously re-raised it as
   `DeviceGeometryError`.
 
+- Added the nullable `timing_uncertainty_s` channel member (always `null`;
+  no event-relative candidate is applicable) so the diagnostic-plan
+  channel shape matches the portfolio-uniform envelope 1.1.0 contract;
+  fixture regenerated and re-pinned.
+
 ### Added
 
 - Installation and quick-start sections in the README; a test runs the
@@ -84,48 +106,6 @@ SCPN Spheromak Core — CHANGELOG
   without build isolation from hash-locked `setuptools` and `wheel`
   (`requirements-build.txt`), installed into clean base and CAD environments
   and exercised from outside the checkout by `tools/installed_package_check.py`.
-
-### Changed
-
-- The README opens with the group's illustrated header image, described by
-  `docs/assets/repo_header.xmp`, carries the Buy Me a Coffee badge beside
-  GitHub Sponsors and closes with the PROTOSCIENCE, ANULUM and Fortis Studio
-  logos. The owner's brand marks are in `docs/assets/brand/` under
-  `LicenseRef-Owner-Supplied-Emblem`, each pinned by SHA-256 in
-  `tests/test_brand_marks.py`. `docs/assets/generate_header.py` no longer
-  writes `repo_header.png`.
-- The development and audit tools move to cyclonedx-bom 9.0.2, reuse 6.3.0,
-  ruff 0.17.6, mypy 2.4.1, pytest 9.2.0, coverage 7.18.0, hypothesis
-  6.170.29, PyYAML 6.0.4, types-PyYAML 6.0.12.20261206 and maturin 1.16.0,
-  with every lock regenerated; the code-scanning, Scorecard and Go set-up
-  actions and the reuse and typos hooks move to their newest releases, and
-  the Scorecard workflow publishes its result.
-- `MU0` documents its convention: the exact pre-2019 SI value `4 pi x 10^-7`
-  H/m used by the cited formation literature, about `5.4 x 10^-10` relative
-  below CODATA 2018; its value is unchanged and bound by tests.
-- `scpn_spheromak_core.observability` is now a package with one module per
-  responsibility — vocabulary, catalogue binding, frames, clocks, signals and
-  channels, plan composition, record parsing — behind the unchanged public
-  import path. The 33 public names, canonical plan bytes and refusal
-  behaviour are unchanged.
-- The documentation gate reads only files git would publish, so a
-  git-ignored private tree no longer fails it locally. Hooks without their own
-  stage list run before a commit and before a push only; commit-msg runs the
-  trailer guard alone.
-- Local and hosted gates check the same cohorts: CI now type-checks
-  `benchmarks/` and `conftest.py` like the local targets, `make test` measures
-  `src/` as CI does, and `make validate` runs the workflow audit. A parity test
-  binds the make targets and the preflight plan to the hosted workflows, and
-  an enrollment test maps every tracked file — including the native crate
-  and the benchmarks — to exactly one gated surface.
-- Install every CI dependency from hash-locked requirement sets with
-  `--require-hashes`: the development toolchain, the CAD extra, the audit
-  and inventory tools, and the first-party kernel library by source-archive
-  digest at the commit pinned in `pyproject.toml`. `make lock` regenerates
-  the sets; the package itself installs with `--no-deps`. Toolchain, action
-  and interpreter pins move to their newest releases.
-
-### Added
 
 - Device 3D model and device CAD model (`src/scpn_spheromak_core/geometry/`,
   capabilities `device_3d_model` and `device_cad_model`, ADR 0007): the
@@ -145,8 +125,6 @@ SCPN Spheromak Core — CHANGELOG
   doc` in the rust gate; the CI gains a `cad` job (the system library the
   mesher links against is installed first); standard-conformant
   benchmarks with committed local artefacts for both tiers.
-
-### Added
 
 - Level-0 device physics (`src/scpn_spheromak_core/physics/`), the third
   implemented capability at `computational_prototype` (ADR 0005): the
@@ -174,33 +152,6 @@ SCPN Spheromak Core — CHANGELOG
   includes `benchmarks/` (and `make typecheck` now covers `src/`), CI
   installs the package with its pinned dependency, a `rust` CI job runs
   the crate gates, parity and a benchmark smoke, `make rust` locally.
-
-### Changed
-
-- Device configuration model: the Bessel zero of the cylindrical Taylor
-  eigenvalue is the shared library's correctly rounded `j_{1,1}`
-  (`3.8317059702075125`) instead of the literal `3.832`, and the
-  eigenvalue is evaluated as `sqrt(k_r k_r + k_z k_z)`; the value of any
-  configuration changes in the fourth significant figure and the level-0
-  physics reproduces it bit for bit (ADR 0002 addendum).
-
-- Diagnostic-plan depth: per-channel signal inventories, frame
-  transformations with a fixed kind-admissibility table and connectivity
-  rule, and a clock topology partitioning the physical clocks into rooted
-  domains with a star of relations to the reference root. Envelope
-  `scpn.reactor-diagnostic-plan-envelope.v1` bumped to `1.2.0`; the
-  fixture is regenerated from the public surface and re-pinned. All new
-  members are declarations: no observation, phase, mapping, or control
-  authority is created.
-
-### Fixed
-
-- Added the nullable `timing_uncertainty_s` channel member (always `null`;
-  no event-relative candidate is applicable) so the diagnostic-plan
-  channel shape matches the portfolio-uniform envelope 1.1.0 contract;
-  fixture regenerated and re-pinned.
-
-### Added
 
 - Local gate parity with the wider ecosystem: the pre-commit chain now
   also runs REUSE licensing compliance and a typographical checker
@@ -279,6 +230,60 @@ SCPN Spheromak Core — CHANGELOG
   permissions; no publication or deployment workflows).
 
 ### Changed
+
+- The README opens with the group's illustrated header image, described by
+  `docs/assets/repo_header.xmp`, carries the Buy Me a Coffee badge beside
+  GitHub Sponsors and closes with the PROTOSCIENCE, ANULUM and Fortis Studio
+  logos. The owner's brand marks are in `docs/assets/brand/` under
+  `LicenseRef-Owner-Supplied-Emblem`, each pinned by SHA-256 in
+  `tests/test_brand_marks.py`. `docs/assets/generate_header.py` no longer
+  writes `repo_header.png`.
+- The development and audit tools move to cyclonedx-bom 9.0.2, reuse 6.3.0,
+  ruff 0.17.6, mypy 2.4.1, pytest 9.2.0, coverage 7.18.0, hypothesis
+  6.170.29, PyYAML 6.0.4, types-PyYAML 6.0.12.20261206 and maturin 1.16.0,
+  with every lock regenerated; the code-scanning, Scorecard and Go set-up
+  actions and the reuse and typos hooks move to their newest releases, and
+  the Scorecard workflow publishes its result.
+- `MU0` documents its convention: the exact pre-2019 SI value `4 pi x 10^-7`
+  H/m used by the cited formation literature, about `5.4 x 10^-10` relative
+  below CODATA 2018; its value is unchanged and bound by tests.
+- `scpn_spheromak_core.observability` is now a package with one module per
+  responsibility — vocabulary, catalogue binding, frames, clocks, signals and
+  channels, plan composition, record parsing — behind the unchanged public
+  import path. The 33 public names, canonical plan bytes and refusal
+  behaviour are unchanged.
+- The documentation gate reads only files git would publish, so a
+  git-ignored private tree no longer fails it locally. Hooks without their own
+  stage list run before a commit and before a push only; commit-msg runs the
+  trailer guard alone.
+- Local and hosted gates check the same cohorts: CI now type-checks
+  `benchmarks/` and `conftest.py` like the local targets, `make test` measures
+  `src/` as CI does, and `make validate` runs the workflow audit. A parity test
+  binds the make targets and the preflight plan to the hosted workflows, and
+  an enrollment test maps every tracked file — including the native crate
+  and the benchmarks — to exactly one gated surface.
+- Install every CI dependency from hash-locked requirement sets with
+  `--require-hashes`: the development toolchain, the CAD extra, the audit
+  and inventory tools, and the first-party kernel library by source-archive
+  digest at the commit pinned in `pyproject.toml`. `make lock` regenerates
+  the sets; the package itself installs with `--no-deps`. Toolchain, action
+  and interpreter pins move to their newest releases.
+
+- Device configuration model: the Bessel zero of the cylindrical Taylor
+  eigenvalue is the shared library's correctly rounded `j_{1,1}`
+  (`3.8317059702075125`) instead of the literal `3.832`, and the
+  eigenvalue is evaluated as `sqrt(k_r k_r + k_z k_z)`; the value of any
+  configuration changes in the fourth significant figure and the level-0
+  physics reproduces it bit for bit (ADR 0002 addendum).
+
+- Diagnostic-plan depth: per-channel signal inventories, frame
+  transformations with a fixed kind-admissibility table and connectivity
+  rule, and a clock topology partitioning the physical clocks into rooted
+  domains with a star of relations to the reference root. Envelope
+  `scpn.reactor-diagnostic-plan-envelope.v1` bumped to `1.2.0`; the
+  fixture is regenerated from the public surface and re-pinned. All new
+  members are declarations: no observation, phase, mapping, or control
+  authority is created.
 
 - Studio portfolio descriptor schema ratified at version 1.1.0 after
   downstream review, before any consumer adoption (1.0.0 superseded

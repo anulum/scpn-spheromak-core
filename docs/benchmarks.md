@@ -39,7 +39,7 @@ Parameters: 20000 points, 3 warm-up passes, 20 timed passes
 twenty-five field samples).
 
 | Backend | P50 µs/point | P95 µs/point | P99 µs/point | mean µs/point | throughput points/s | status |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | `python_floor` (public API, always available) | 148.811 | 156.100 | 156.229 | 149.447 | 6720 | measured |
 | `rust_native` (optional build: `rust/`, maturin; fetches the pinned kernel crate) | 9.654 | 10.593 | 10.786 | 9.862 | 103583 | measured |
 
@@ -69,7 +69,7 @@ body; 3 warm-up passes, 20 timed passes; time per generated face.
 Both backends are the pinned shared kernel library's.
 
 | Backend | P50 µs/face | P95 µs/face | P99 µs/face | mean µs/face | throughput faces/s | status |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | `python_floor` (public API, always available) | 6.146 | 7.476 | 7.623 | 6.268 | 162711 | measured |
 | `rust_native` (optional build of the pinned library: its `rust/`, maturin) | 0.250 | 0.294 | 0.294 | 0.252 | 3994031 | measured |
 
@@ -92,7 +92,7 @@ floor by design (the library's ADR 0006). 2 warm-up runs, 10 timed runs;
 time per operation.
 
 | Operation | P50 ms | P95 ms | mean ms | throughput operations/s | status |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `brep_build_and_manifest` (five bodies + assembly manifest) | 24.88 | 37.12 | 26.76 | 40.2 | measured |
 | `step_export_normalised` (normalised STEP bytes) | 6.85 | 11.42 | 7.32 | 146.1 | measured |
 | `facet_five_bodies` (closed meshes at the declared deflections) | 110.14 | 117.32 | 108.89 | 9.1 | measured |

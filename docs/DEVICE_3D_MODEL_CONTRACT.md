@@ -20,7 +20,7 @@ federation, a claim, or an engineering statement.
 ## Records
 
 | Record | Schema | Identity |
-|---|---|---|
+| --- | --- | --- |
 | Device configuration | package `DeviceConfiguration` record | `configuration_digest_sha256` |
 | Device geometry | package `DeviceGeometry` record (six SI fields) | `geometry_digest_sha256` |
 | Device model | `scpn.spheromak-3d-model.v1` version `1.0.0` | `model_sha256` = SHA-256 of the canonical model record |
@@ -47,7 +47,7 @@ separators and a trailing newline; NaN and infinity are never emitted.
 ## Bodies (fixed order, fixed names)
 
 | Node name | Role | Material token | Analytic body |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `gun_inner_electrode` | `electrode` | `electrode_conductor` | solid cylinder, `z in [-L_gun, 0]` |
 | `gun_outer_electrode` | `electrode` | `electrode_conductor` | annular tube, `z in [-L_gun, 0]`, outer radius equal to the conserver bore |
 | `flux_conserver` | `vacuum_boundary` | `conserver_wall` | annular tube, `z in [0, L]` |
