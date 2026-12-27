@@ -106,18 +106,30 @@ def test_inputs_record_and_validation() -> None:
         "relaxed_ratio_tolerance": 0.1,
     }
     assert isinstance(model, ModelInputs)
-    with pytest.raises(DeviceConfigurationError, match="axis_field_t"):
+    with pytest.raises(DeviceConfigurationError, match=r"^axis_field_t: "):
         dataclasses.replace(model, axis_field_t=0.0)
-    with pytest.raises(DeviceConfigurationError, match="at least one station"):
+    with pytest.raises(DeviceConfigurationError) as empty:
         dataclasses.replace(model, radial_stations=())
-    with pytest.raises(DeviceConfigurationError, match=r"radial_stations\[1\]"):
+    assert str(empty.value) == "radial_stations: at least one station is required"
+    with pytest.raises(DeviceConfigurationError, match=r"^radial_stations\[1\]: "):
         dataclasses.replace(model, radial_stations=(0.0, 1.5))
-    with pytest.raises(DeviceConfigurationError, match=r"radial_stations\[0\]"):
+    with pytest.raises(DeviceConfigurationError, match=r"^radial_stations\[0\]: "):
         dataclasses.replace(model, radial_stations=(math.nan, 1.0))
-    with pytest.raises(DeviceConfigurationError, match="strictly increasing"):
+    with pytest.raises(DeviceConfigurationError) as repeated:
         dataclasses.replace(model, radial_stations=(0.5, 0.5))
-    with pytest.raises(DeviceConfigurationError, match="axial_divisions"):
+    assert str(repeated.value) == (
+        "radial_stations: must be strictly increasing, got (0.5, 0.5)"
+    )
+    with pytest.raises(DeviceConfigurationError, match=r"^axial_divisions: "):
         dataclasses.replace(model, axial_divisions=6)
-    with pytest.raises(DeviceConfigurationError, match="relaxed_ratio_tolerance"):
+    with pytest.raises(DeviceConfigurationError, match=r"^relaxed_ratio_tolerance: "):
         dataclasses.replace(model, relaxed_ratio_tolerance=1.0)
     assert dataclasses.replace(model, radial_stations=(0.3,)).radial_stations == (0.3,)
+
+
+def test_a_record_with_a_value_that_is_not_finite_has_no_canonical_bytes() -> None:
+    """A field too large for the arithmetic is reported, never written as JSON."""
+    record = level0_physics(configuration(), inputs(axis_field_t=1.7e308))
+    assert not math.isfinite(record.field[0].azimuthal_field_t)
+    with pytest.raises(ValueError, match="Out of range float values"):
+        record.canonical_bytes()

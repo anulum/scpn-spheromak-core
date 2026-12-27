@@ -38,20 +38,24 @@ def test_wrappers_return_the_library_values_bit_for_bit() -> None:
 
 
 @pytest.mark.parametrize(
-    ("call", "fragment"),
+    ("call", "message"),
     [
-        (lambda: bessel_j0(9.0), "x"),
-        (lambda: bessel_j1(float("nan")), "finite"),
-        (lambda: unit_circle(6), "segments"),
-        (lambda: unit_circle(12), "multiple"),
+        (
+            lambda: bessel_j0(9.0),
+            "x: the Bessel series is evaluated on |x| <= 8.0, got 9.0",
+        ),
+        (lambda: bessel_j1(float("nan")), "x: must be finite, got nan"),
+        (lambda: unit_circle(6), "segments: must be at least 8, got 6"),
+        (lambda: unit_circle(12), "segments: must be a multiple of 8, got 12"),
     ],
 )
 def test_refusals_are_re_raised_under_the_device_error(
-    call: object, fragment: str
+    call: object, message: str
 ) -> None:
     """A library refusal becomes a NumericsError that is a configuration error."""
     assert callable(call)
-    with pytest.raises(NumericsError, match=fragment) as info:
+    with pytest.raises(NumericsError) as info:
         call()
+    assert str(info.value) == message
     assert isinstance(info.value, DeviceConfigurationError)
     assert info.value.__cause__ is not None

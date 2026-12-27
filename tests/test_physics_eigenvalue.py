@@ -77,5 +77,5 @@ def test_non_positive_extents_are_refused(
     radius: float, length: float, fragment: str
 ) -> None:
     """Both extents are strictly positive."""
-    with pytest.raises(DeviceConfigurationError, match=fragment):
+    with pytest.raises(DeviceConfigurationError, match=f"^{fragment}: "):
         taylor_eigenvalue(radius, length)

@@ -77,6 +77,6 @@ def test_refusals(
     gun: float, eigenvalue: float, tolerance: float, fragment: str
 ) -> None:
     """Every input is validated; nothing is clamped."""
-    with pytest.raises(DeviceConfigurationError, match=fragment):
+    with pytest.raises(DeviceConfigurationError, match=f"^{fragment}: "):
         formation_disposition(gun, eigenvalue, tolerance)
     assert require_ratio_tolerance(0.5) == 0.5

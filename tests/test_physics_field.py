@@ -49,9 +49,9 @@ def test_axial_phases_are_the_unit_circle_at_multiples_of_pi_over_n() -> None:
 @pytest.mark.parametrize("divisions", [0, 2, 3, 5, 6, 7, 9, True])
 def test_invalid_axial_divisions_are_refused(divisions: int) -> None:
     """N is at least four and a multiple of four."""
-    with pytest.raises(DeviceConfigurationError, match="axial_divisions"):
+    with pytest.raises(DeviceConfigurationError, match=r"^axial_divisions: "):
         require_axial_divisions(divisions)
-    with pytest.raises(DeviceConfigurationError, match="axial_divisions"):
+    with pytest.raises(DeviceConfigurationError, match=r"^axial_divisions: "):
         axial_phases(divisions)
 
 
@@ -131,10 +131,10 @@ def test_grid_layout_and_station_refusals() -> None:
     assert grid[5].radial_fraction == 1.0
     assert field_grid(EIGEN, B0, (), 4) == ()
     for bad in (-0.1, 1.1, math.nan):
-        with pytest.raises(DeviceConfigurationError, match="radial_fraction"):
+        with pytest.raises(DeviceConfigurationError, match=r"^radial_fraction: "):
             field_sample(bad, 0.0, 1.0, 0.0, EIGEN, B0)
         with pytest.raises(DeviceConfigurationError, match="station"):
             require_radial_station("station", bad)
-    with pytest.raises(DeviceConfigurationError, match="axis_field_t"):
+    with pytest.raises(DeviceConfigurationError, match=r"^axis_field_t: "):
         field_sample(0.5, 0.0, 1.0, 0.0, EIGEN, 0.0)
     assert require_radial_station("station", 1.0) == 1.0
