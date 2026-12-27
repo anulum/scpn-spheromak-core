@@ -126,6 +126,11 @@ def formation_disposition(
     ------
     DeviceConfigurationError
         If an input is outside its domain.
+
+    Examples
+    --------
+    >>> formation_disposition(8.4, 8.3, 0.1).disposition
+    'relaxed'
     """
     require_positive("gun_lambda_per_m", gun_lambda_per_m)
     require_positive("eigenvalue_per_m", eigenvalue_per_m)

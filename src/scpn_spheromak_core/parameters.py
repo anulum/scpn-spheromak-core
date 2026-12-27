@@ -145,6 +145,12 @@ class FluxConserverGeometry:
             evaluated as ``sqrt(k_r k_r + k_z k_z)`` with ``k_r = j11 / R``
             and ``k_z = pi / L`` (the level-0 physics reproduces it bit
             for bit).
+
+        Examples
+        --------
+        >>> conserver = FluxConserverGeometry(0.5, 1.0)
+        >>> print(f"{conserver.taylor_eigenvalue_per_m():.3f} 1/m")
+        8.282 1/m
         """
         radial = BESSEL_J1_FIRST_ZERO / self.radius_m
         axial = math.pi / self.length_m
@@ -192,5 +198,10 @@ class FormationSource:
             ``lambda_gun = mu0 I_gun / Phi_bias`` in inverse metres,
             with the current in amperes and the flux in webers
             (Wood et al. 2005, PDF p. 8).
+
+        Examples
+        --------
+        >>> print(f"{FormationSource(0.1, 15.0).gun_lambda_per_m():.3f} 1/m")
+        8.378 1/m
         """
         return MU0 * (self.gun_current_ma * 1.0e6) / (self.bias_flux_mwb * 1.0e-3)
