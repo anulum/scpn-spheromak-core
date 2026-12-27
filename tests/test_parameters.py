@@ -124,3 +124,12 @@ def test_mu0_convention_differs_from_codata_2018_by_its_documented_amount() -> N
     """The convention moves lambda_gun by about 5.4e-10 relative, as documented."""
     relative = (CODATA_2018_MU0 - MU0) / CODATA_2018_MU0
     assert 5.0e-10 < relative < 6.0e-10
+
+
+def test_a_truth_value_is_no_real_parameter() -> None:
+    """The finite guard refuses it in its own words and never converts it."""
+    for value in (True, False):
+        with pytest.raises(
+            DeviceConfigurationError, match=rf"^x: must be a number, got {value}$"
+        ):
+            require_finite("x", value)
