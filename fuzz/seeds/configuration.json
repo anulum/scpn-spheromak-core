@@ -1,0 +1,1 @@
+{"external_toroidal_field_coils":false,"geometry":{"length_m":1.0,"radius_m":0.5},"identifier":"spheromak","registry":{"digest_sha256":"0000000000000000000000000000000000000000000000000000000000000000","version":"1.0.0"},"source":{"bias_flux_mwb":15.0,"gun_current_ma":0.1}}
