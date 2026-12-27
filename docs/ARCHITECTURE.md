@@ -87,7 +87,7 @@ SCPN-CONTROL ──admitted ControlAction──► independent machine protectio
 | `capability-inventory.json` | generated inventory of the five implemented capabilities |
 | `src/scpn_spheromak_core/physics/` | level-0 device physics (Taylor eigenvalue, relaxed-state field, formation disposition, composed record) |
 | `src/scpn_spheromak_core/geometry/` | device geometry, 3D model composition on the pinned shared geometry kernels, CAD model composition on the pinned CAD kernels, export provenance |
-| `reactor-domain.json` → `kernel_library` | exact pin of `scpn-reactor-kernels` (commit object, kernel-inventory digest, consumed kernels; ADR 0006) |
+| `kernel_library` in `reactor-domain.json` | exact pin of `scpn-reactor-kernels` (commit object, kernel-inventory digest, consumed kernels; ADR 0006) |
 | `rust/` | optional native kernels (`scpn-spheromak-rs`, depending on the library's Rust crate at the pinned commit), bit-exact with the Python floor |
 | `benchmarks/` | standard-conformant benchmarks and committed local artefacts |
 | `docs/CONTROL_ADAPTER_SPECIFICATION.md` | device-owned adapter contract |

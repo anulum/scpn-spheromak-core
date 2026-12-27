@@ -35,10 +35,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
-ROOT: Final = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
-from scpn_spheromak_core.physics import (  # noqa: E402
+from scpn_spheromak_core.physics import (
     LEVEL0_AXIAL_DIVISIONS,
     LEVEL0_RADIAL_STATIONS,
     axial_phases,
@@ -46,6 +43,8 @@ from scpn_spheromak_core.physics import (  # noqa: E402
     formation_disposition,
     taylor_eigenvalue,
 )
+
+ROOT: Final = Path(__file__).resolve().parents[1]
 
 SCHEMA: Final = "scpn-spheromak-core.level0-physics-benchmark.v1"
 Point = tuple[float, float, float, float]

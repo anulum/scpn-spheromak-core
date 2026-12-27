@@ -37,20 +37,19 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
-ROOT: Final = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+from scpn_reactor_kernels.errors import CadUnavailableError
 
-from scpn_reactor_kernels.errors import CadUnavailableError  # noqa: E402
-
-from scpn_spheromak_core.configuration import (  # noqa: E402
+from scpn_spheromak_core.configuration import (
     DeviceConfiguration,
     RegistryBinding,
 )
-from scpn_spheromak_core.geometry import DeviceGeometry  # noqa: E402
-from scpn_spheromak_core.parameters import (  # noqa: E402
+from scpn_spheromak_core.geometry import DeviceGeometry
+from scpn_spheromak_core.parameters import (
     FluxConserverGeometry,
     FormationSource,
 )
+
+ROOT: Final = Path(__file__).resolve().parents[1]
 
 SCHEMA: Final = "scpn-spheromak-core.device-model-cad-benchmark.v1"
 REGISTRY_DIGEST: Final = (
