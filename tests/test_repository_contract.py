@@ -111,6 +111,7 @@ REQUIRED_PATHS = (
     "studio/portfolio-descriptor.json",
     "studio/portfolio-descriptor.schema.json",
     "studio/portfolio-descriptor.schema.json",
+    "tools/data/spo-registry-release.json",
     "tools/preflight.py",
 )
 
