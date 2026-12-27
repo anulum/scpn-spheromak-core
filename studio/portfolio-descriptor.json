@@ -71,7 +71,7 @@
     "manifest_path": "reactor-domain.json",
     "manifest_schema": "scpn.reactor-domain.v1",
     "manifest_schema_version": "1.0.0",
-    "manifest_sha256": "ac86d517804b307360929b508ceaa75ba8926f61a2023d302e03f2a7e0f56d20",
+    "manifest_sha256": "1d28effa94a94a202f80a1f34434039181d299ede6529578776fce5da613d6ce",
     "repository": "SCPN-SPHEROMAK-CORE"
   },
   "spo_registry": {

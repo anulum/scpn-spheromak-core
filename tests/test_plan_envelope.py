@@ -42,7 +42,7 @@ from scpn_spheromak_core.plan_envelope import (
 )
 
 FIXTURE = Path(__file__).parent / "data" / "plan_envelope_fixture.json"
-FIXTURE_SHA256 = "35697cfe5d15b30d0efe31b63b9ebd8a4a5177f467afa67358ccca0768375af4"
+FIXTURE_SHA256 = "579a33dfba910cc0361fecb4b35bbe2282e2fc395caf88007151f3ad53433edf"
 
 
 def fixture_document() -> dict[str, Any]:
