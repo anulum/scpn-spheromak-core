@@ -17,6 +17,8 @@ never tolerances, when present. All parameter sets are synthetic fixtures.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
 from physics_fixtures import bits
@@ -112,6 +114,20 @@ def test_formation_disposition_is_bit_exact(
         )
     )
     assert got[4] == floor.disposition
+
+
+def test_many_threads_get_the_values_of_one() -> None:
+    """Calls beside each other share no state, also without the interpreter lock."""
+
+    def evaluate(index: int) -> tuple[float, ...]:
+        radius, length = 0.3 + 0.0007 * index, 0.9
+        cosine, sine = native.axial_phases(8)[index % 9]
+        sample = native.field_sample(0.7, 0.4, cosine, sine, radius, length, 1.5)
+        return (*native.taylor_eigenvalue(radius, length), *sample)
+
+    one = [evaluate(index) for index in range(2000)]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        assert list(pool.map(evaluate, range(2000))) == one
 
 
 def test_native_refusals_mirror_the_floor() -> None:

@@ -38,6 +38,7 @@ dist/
 *.swp
 .DS_Store
 rust/target/
+rust/mutants.out*/
 /crash-*
 /timeout-*
 /oom-*

@@ -65,20 +65,24 @@ pub fn formation_disposition(
         });
     }
     let ratio = gun_lambda_per_m / eigenvalue_per_m;
-    let disposition = if ratio > 1.0 + tolerance {
-        DISPOSITION_HOLLOW
-    } else if ratio < 1.0 - tolerance {
-        DISPOSITION_PEAKED
-    } else {
-        DISPOSITION_RELAXED
-    };
     Ok(FormationDisposition {
         gun_lambda_per_m,
         eigenvalue_per_m,
         ratio,
         relaxed_ratio_tolerance: tolerance,
-        disposition,
+        disposition: disposition_of(ratio, tolerance),
     })
+}
+
+/// Name the side of the relaxed band on which a ratio lies; both ends belong to the band.
+fn disposition_of(ratio: f64, tolerance: f64) -> &'static str {
+    if ratio > 1.0 + tolerance {
+        DISPOSITION_HOLLOW
+    } else if ratio < 1.0 - tolerance {
+        DISPOSITION_PEAKED
+    } else {
+        DISPOSITION_RELAXED
+    }
 }
 
 #[cfg(test)]
@@ -101,5 +105,22 @@ mod tests {
         );
         assert!(formation_disposition(10.0, 10.0, 1.0).is_err());
         assert!(formation_disposition(0.0, 10.0, 0.1).is_err());
+    }
+}
+
+#[cfg(kani)]
+mod proofs {
+    use super::*;
+
+    /// The name of the side is never that of the other one, and one is always relaxed.
+    #[kani::proof]
+    #[kani::unwind(9)] // the longest name has seven letters
+    fn a_ratio_is_never_named_after_the_other_side() {
+        let (ratio, tolerance): (f64, f64) = (kani::any(), kani::any());
+        kani::assume(ratio.is_finite() && (0.0..1.0).contains(&tolerance));
+        let name = disposition_of(ratio, tolerance);
+        assert!(ratio != 1.0 || name == DISPOSITION_RELAXED);
+        assert!(ratio > 1.0 || name != DISPOSITION_HOLLOW);
+        assert!(ratio < 1.0 || name != DISPOSITION_PEAKED);
     }
 }
