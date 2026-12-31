@@ -12,7 +12,7 @@
 
 use crate::eigenvalue::TaylorEigenvalue;
 use crate::NumericsError;
-use scpn_reactor_kernels_native::geometry::trig::unit_circle;
+use scpn_reactor_kernels_native::geometry::trig::{unit_circle, SegmentsError};
 use scpn_reactor_kernels_native::numerics::bessel::{bessel_j0, bessel_j1, BESSEL_J1_FIRST_ZERO};
 
 /// Smallest admissible number of axial divisions.
@@ -85,10 +85,16 @@ pub fn require_axial_divisions(divisions: usize) -> Result<usize, NumericsError>
 /// Refuses an invalid division count.
 pub fn axial_phases(divisions: usize) -> Result<Vec<[f64; 2]>, NumericsError> {
     let count = require_axial_divisions(divisions)?;
-    let circle = unit_circle(2 * count).map_err(|err| NumericsError {
-        message: err.to_string(),
-    })?;
+    let circle = unit_circle(2 * count).map_err(refused_circle)?;
     Ok(circle[..=count].to_vec())
+}
+
+/// The library's refusal of a segment count, as the error of this crate. No division
+/// count that [`require_axial_divisions`] admits leads here.
+fn refused_circle(refusal: SegmentsError) -> NumericsError {
+    NumericsError {
+        message: refusal.to_string(),
+    }
 }
 
 /// Evaluate the field at one station.
@@ -150,5 +156,14 @@ mod tests {
         assert!(axial_phases(6).is_err());
         assert!(field_sample(1.5, 0.0, 1.0, 0.0, &eigen, 0.2).is_err());
         assert!(field_sample(0.5, 0.0, 1.0, 0.0, &eigen, 0.0).is_err());
+    }
+
+    #[test]
+    fn every_admitted_division_count_is_a_circle_of_the_library() {
+        for divisions in (MIN_AXIAL_DIVISIONS..=64).step_by(AXIAL_DIVISION_MULTIPLE) {
+            assert_eq!(axial_phases(divisions).unwrap().len(), divisions + 1);
+        }
+        let refusal = unit_circle(4).unwrap_err();
+        assert_eq!(refused_circle(refusal).message, refusal.to_string());
     }
 }
